@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="WhatsApp Clone com suporte a iframe">
+    <meta http-equiv="Content-Security-Policy" content="frame-ancestors 'self' *">
+    <title>WhatsApp Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .whatsapp-container {
+            width: 100%;
+            max-width: 100%;
+            height: 100vh;
+            background: white;
+            display: flex;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Estilos responsivos para iframe */
+        @media (max-width: 768px) {
+            .whatsapp-container {
+                flex-direction: column;
+                height: 100vh;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .chat-area {
+                width: 100%;
+                height: 100%;
+            }
+        }
+
+        /* Sidebar - Lista de Conversas */
+        .sidebar {
+            width: 400px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 15px 20px;
+            background: #00bfa5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-image {
+            height: 40px;
+            width: auto;
+            border-radius: 5px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5722;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .status-indicator.connected {
+            background: #4caf50;
+            animation: none;
+        }
+        
+        .status-indicator.connecting {
+            background: #FFA500;
+            animation: pulse 2s infinite;
+        }
+        
+        .reconnect-button {
+            background: #075e54;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+            display: none;
+        }
+        
+        .reconnect-button:hover {
+            background: #128c7e;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .search-container {
+            padding: 12px 15px;
+            background: linear-gradient(to bottom, #f8f9fa, #f0f0f0);
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            outline: none;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) inset;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 1px 5px rgba(0,0,0,0.2) inset;
+        }
+        
+        .search-container::after {
+            content: '🔍';
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #128C7E;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border-left: 3px solid transparent;
+        }
+        
+        .conversation-item:hover {
+            background: #f5f5f5;
+            border-left: 3px solid #25D366;
+        }
+        
+        .conversation-item.active {
+            background: #e3f2fd;
+            border-left: 3px solid #128C7E;
+        }
+        
+        .conversation-actions {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+        }
+        
+        .conversation-item:hover .conversation-actions {
+            display: flex;
+        }
+        
+        .action-button {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        
+        .action-button:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #f44336;
+        }
+
+        /* Estilos de hover e active já definidos acima */
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #00bfa5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 18px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: 2px solid #fff;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .conversation-info {
+            flex: 1;
+        }
+
+        .conversation-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .conversation-preview {
+            color: #666;
+            font-size: 14px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #e5ddd5;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" opacity="0.05"><rect width="200" height="200" fill="%23128c7e"/><path d="M0,100 L100,0 L200,100 L100,200 Z" fill="%2325D366"/></svg>');
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            color: white;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .chat-header .avatar {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            font-size: 16px;
+        }
+
+        .chat-info h3 {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .chat-status {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" opacity="0.05"><rect width="60" height="60" fill="%23128c7e"/></svg>');
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-end;
+            position: relative;
+        }
+        
+        .message-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: none;
+            z-index: 10;
+        }
+        
+        .message-bubble:hover .message-actions {
+            display: flex;
+        }
+        
+        .action-button.delete-message {
+            background: none;
+            border: none;
+            color: #FF5252;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 14px;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-button.delete-message:hover {
+            background: rgba(255, 82, 82, 0.1);
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .message-bubble:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .message.sent .message-bubble {
+            background: linear-gradient(135deg, #dcf8c6, #c5e1a5);
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received .message-bubble {
+            background: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message.received .message-time {
+            text-align: left;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px 20px;
+            background: linear-gradient(to bottom, #f5f5f5, #e0e0e0);
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* Media Buttons */
+        .media-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .media-button {
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            color: #128c7e;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin: 0 2px;
+        }
+        
+        .media-button:hover {
+            background-color: white;
+            color: #25D366;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) inset;
+            transition: all 0.3s ease;
+        }
+        
+        .message-input:focus {
+            box-shadow: 0 1px 5px rgba(0,0,0,0.2) inset;
+        }
+
+        .send-button {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+
+        .send-button:hover {
+            background: #009688;
+        }
+
+        .send-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Empty State */
+        .empty-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .empty-chat-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 15px;
+            background: #4caf50;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: all 0.3s ease;
+            min-width: 280px;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .notification-icon {
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-message {
+            font-size: 14px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .notification-close {
+            margin-left: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .notification-close:hover {
+            opacity: 1;
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+
+        .notification.warning {
+            background: #ff9800;
+        }
+
+        .notification.info {
+            background: #2196f3;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .whatsapp-container {
+                height: 100vh;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: none;
+            }
+            
+            .sidebar.show {
+                display: flex;
+            }
+            
+            .chat-area {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="whatsapp-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <img src="https://meioemidia.com.br/wp-content/uploads/2023/07/Logo-para-Cabecalho-M-M-1024x442.webp" alt="Logo" class="logo-image">
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <div class="status-indicator" id="statusIndicator" title="Status da conexão"></div>
+                    <button class="reconnect-button" id="reconnectButton">Reconectar</button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Buscar conversa..." id="searchInput">
+            </div>
+            
+            <div class="conversations-list" id="conversationsList">
+                <div class="loading">Carregando conversas...</div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header" id="chatHeader" style="display: none;">
+                <div class="avatar" id="chatAvatar"></div>
+                <div class="chat-info">
+                    <h3 id="chatName">Selecione uma conversa</h3>
+                    <div class="chat-status" id="chatStatus">Online</div>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <div class="empty-chat">
+                    <div class="empty-chat-icon">💬</div>
+                    <div>Selecione uma conversa para começar</div>
+                </div>
+            </div>
+
+            <div class="input-area" id="inputArea" style="display: none;">
+                <div class="media-buttons" id="mediaButtons">
+                    <button class="media-button" id="imageButton" title="Enviar imagem">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z"/>
+                        </svg>
+                    </button>
+                    <button class="media-button" id="fileButton" title="Enviar arquivo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                    </button>
+                    <button class="media-button" id="audioButton" title="Enviar áudio">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z"/>
+                        </svg>
+                    </button>
+                    <button class="media-button" id="videoButton" title="Enviar vídeo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
+                        </svg>
+                    </button>
+                </div>
+                <input type="text" class="message-input" placeholder="Digite uma mensagem..." id="messageInput">
+                <button class="send-button" id="sendButton">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+                    </svg>
+                </button>
+                <input type="file" id="fileInput" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        class WhatsAppClone {
+            constructor() {
+                this.currentChat = null;
+                this.conversations = [];
+                this.messages = new Map();
+                this.isConnected = false;
+                
+                // Armazenamento local para mensagens e chats excluídos
+                this.deletedChats = new Set();
+                this.deletedMessages = new Set();
+                
+                // Configuração do servidor (útil para iframe)
+                this.serverConfig = this.loadServerConfig();
+                
+                this.initElements();
+                this.initWebSocket();
+                this.bindEvents();
+                this.loadConversations();
+            }
+            
+            // Carregar configuração do servidor a partir de parâmetros de URL ou localStorage
+            loadServerConfig() {
+                // Verificar parâmetros de URL primeiro
+                const urlParams = new URLSearchParams(window.location.search);
+                const serverUrl = urlParams.get('server');
+                
+                if (serverUrl) {
+                    // Salvar no localStorage para uso futuro
+                    localStorage.setItem('whatsapp_clone_server', serverUrl);
+                    return { serverUrl };
+                }
+                
+                // Verificar localStorage
+                const savedServer = localStorage.getItem('whatsapp_clone_server');
+                if (savedServer) {
+                    return { serverUrl: savedServer };
+                }
+                
+                return null;
+            }
+            
+            // Obter URL do servidor configurado
+            getServerUrl() {
+                return this.serverConfig ? this.serverConfig.serverUrl : null;
+            }
+
+            initElements() {
+                this.statusIndicator = document.getElementById('statusIndicator');
+                this.conversationsList = document.getElementById('conversationsList');
+                this.messagesContainer = document.getElementById('messagesContainer');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.chatHeader = document.getElementById('chatHeader');
+                this.inputArea = document.getElementById('inputArea');
+                this.chatName = document.getElementById('chatName');
+                this.chatAvatar = document.getElementById('chatAvatar');
+                this.searchInput = document.getElementById('searchInput');
+                this.notification = document.getElementById('notification');
+                this.fileInput = document.getElementById('fileInput');
+                this.imageButton = document.getElementById('imageButton');
+                this.fileButton = document.getElementById('fileButton');
+                this.audioButton = document.getElementById('audioButton');
+                this.videoButton = document.getElementById('videoButton');
+            }
+
+            initWebSocket() {
+                // Determinar o URL do WebSocket
+                // Se estiver em um iframe, tenta usar o URL do servidor configurado
+                let wsUrl;
+                const serverUrl = this.getServerUrl();
+                
+                if (serverUrl) {
+                    // Usar URL configurado (útil para iframe)
+                    const protocol = serverUrl.startsWith('https') ? 'wss:' : 'ws:';
+                    const host = serverUrl.replace(/^https?:\/\//, '');
+                    wsUrl = `${protocol}//${host}`;
+                } else {
+                    // Fallback para URL atual
+                    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    wsUrl = `${protocol}//${window.location.host}`;
+                }
+                
+                // Armazenar a URL do WebSocket para reconexão
+                this.wsUrl = wsUrl;
+                
+                console.log('Conectando WebSocket em:', wsUrl);
+                this.ws = new WebSocket(wsUrl);
+                
+                this.ws.onopen = () => {
+                    console.log('WebSocket conectado');
+                    this.updateConnectionStatus(true);
+                    this.startConnectionCheck();
+                };
+
+                this.ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        this.handleWebSocketMessage(data);
+                        // Atualizar timestamp da última mensagem recebida
+                        this.lastMessageTime = Date.now();
+                    } catch (error) {
+                        console.error('Erro ao processar mensagem WebSocket:', error);
+                    }
+                };
+
+                this.ws.onclose = () => {
+                    console.log('WebSocket desconectado');
+                    this.updateConnectionStatus(false);
+                    // Tentar reconectar automaticamente após 3 segundos
+                    clearTimeout(this.reconnectTimeout);
+                    this.reconnectTimeout = setTimeout(() => this.reconnect(), 3000);
+                };
+
+                this.ws.onerror = (error) => {
+                    console.error('Erro WebSocket:', error);
+                    this.showNotification('Erro na conexão', 'error');
+                    this.updateConnectionStatus(false);
+                };
+            }
+            
+            // Método para iniciar verificação periódica da conexão
+            startConnectionCheck() {
+                // Limpar intervalo anterior se existir
+                if (this.connectionCheckInterval) {
+                    clearInterval(this.connectionCheckInterval);
+                }
+                
+                // Limpar timeout de ping pendente
+                if (this.pingTimeout) {
+                    clearTimeout(this.pingTimeout);
+                    this.pingTimeout = null;
+                }
+                
+                // Definir timestamp inicial
+                this.lastMessageTime = Date.now();
+                this.waitingForPong = false;
+                
+                // Verificar a conexão a cada 15 segundos
+                this.connectionCheckInterval = setInterval(() => {
+                    // Se não recebeu mensagem nos últimos 30 segundos e o WebSocket está aberto
+                    const inactiveTime = Date.now() - this.lastMessageTime;
+                    
+                    if (inactiveTime > 30000) { // 30 segundos
+                        console.log(`Conexão inativa por ${Math.round(inactiveTime/1000)} segundos`);
+                        
+                        // Verificar se o WebSocket ainda está conectado
+                        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                            // Se já estiver esperando por um pong, não enviar outro ping
+                            if (this.waitingForPong) {
+                                console.log('Ainda aguardando resposta do ping anterior');
+                                // Se o tempo de espera for muito longo, reconectar
+                                if (Date.now() - this.lastPingTime > 10000) { // 10 segundos
+                                    console.log('Timeout de pong excedido, reconectando...');
+                                    this.reconnect();
+                                }
+                                return;
+                            }
+                            
+                            // Enviar ping para verificar conexão
+                            try {
+                                this.ws.send(JSON.stringify({ type: 'ping' }));
+                                console.log('Ping enviado para verificar conexão');
+                                this.lastPingTime = Date.now();
+                                this.waitingForPong = true;
+                                
+                                // Definir timeout para reconexão se não receber pong
+                                this.pingTimeout = setTimeout(() => {
+                                    if (this.waitingForPong) {
+                                        console.log('Não recebeu pong, reconectando...');
+                                        this.reconnect();
+                                    }
+                                }, 8000); // 8 segundos para receber pong
+                            } catch (error) {
+                                console.error('Erro ao enviar ping:', error);
+                                this.reconnect();
+                            }
+                        } else if (this.ws && this.ws.readyState !== WebSocket.CONNECTING) {
+                            // Se não estiver conectado nem tentando conectar, reconectar
+                            console.log('WebSocket não está conectado. Reconectando...');
+                            this.reconnect();
+                        }
+                    }
+                    
+                    // Verificar periodicamente o status da conexão com o servidor
+                    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        try {
+                            this.ws.send(JSON.stringify({ type: 'check_connection' }));
+                        } catch (error) {
+                            console.error('Erro ao verificar status da conexão:', error);
+                        }
+                    }
+                }, 15000); // Verificar a cada 15 segundos
+            }
+            
+            // Método para reconectar o WebSocket
+            reconnect() {
+                console.log('Iniciando processo de reconexão...');
+                
+                // Limpar todos os timeouts e intervalos
+                if (this.reconnectTimeout) {
+                    clearTimeout(this.reconnectTimeout);
+                    this.reconnectTimeout = null;
+                }
+                
+                if (this.pingTimeout) {
+                    clearTimeout(this.pingTimeout);
+                    this.pingTimeout = null;
+                }
+                
+                if (this.connectionCheckInterval) {
+                    clearInterval(this.connectionCheckInterval);
+                    this.connectionCheckInterval = null;
+                }
+                
+                // Resetar flags de estado
+                this.waitingForPong = false;
+                
+                // Fechar conexão existente se estiver aberta
+                if (this.ws) {
+                    try {
+                        // Enviar mensagem de reconexão para o servidor antes de fechar
+                        if (this.ws.readyState === WebSocket.OPEN) {
+                            this.ws.send(JSON.stringify({ type: 'reconnect' }));
+                        }
+                        this.ws.close();
+                    } catch (error) {
+                        console.error('Erro ao fechar WebSocket:', error);
+                    }
+                    this.ws = null;
+                }
+                
+                // Atualizar status de conexão
+                this.updateConnectionStatus('connecting');
+                
+                // Notificar o usuário
+                this.showNotification('Tentando reconectar...', 'info');
+                
+                // Iniciar nova conexão WebSocket após um breve atraso
+                setTimeout(() => {
+                    this.initWebSocket();
+                }, 1000);
+            }
+
+            handleWebSocketMessage(data) {
+                // Atualizar o timestamp da última mensagem recebida
+                this.lastMessageTime = Date.now();
+                
+                switch (data.type) {
+                    case 'connection_status':
+                        console.log('Status de conexão recebido:', data.connected ? 'Conectado' : 'Desconectado');
+                        this.updateConnectionStatus(data.connected ? 'connected' : 'disconnected');
+                        break;
+                    case 'pong':
+                        console.log('Pong recebido do servidor');
+                        // Limpar o timeout de ping e atualizar status
+                        if (this.pingTimeout) {
+                            clearTimeout(this.pingTimeout);
+                            this.pingTimeout = null;
+                        }
+                        this.waitingForPong = false;
+                        break;
+                    case 'reconnect_result':
+                        console.log('Resultado da reconexão:', data.success ? 'Sucesso' : 'Falha');
+                        if (data.success) {
+                            this.updateConnectionStatus('connected');
+                            this.showNotification('Reconexão bem-sucedida!', 'success');
+                        } else {
+                            this.updateConnectionStatus('disconnected');
+                            this.showNotification('Falha na reconexão. Tentando novamente...', 'error');
+                            // Tentar reconectar novamente após um breve atraso
+                            this.reconnectTimeout = setTimeout(() => {
+                                this.reconnect();
+                            }, 5000);
+                        }
+                        break;
+                    case 'chat_deleted':
+                        // Adicionar o chat à lista local de chats excluídos
+                        this.deletedChats.add(data.chatId);
+                        
+                        // Remover o chat da interface se estiver visível
+                        const chatElement = document.querySelector(`.conversation-item[data-chat="${data.chatId}"]`);
+                        if (chatElement) {
+                            chatElement.remove();
+                        }
+                        
+                        // Se o chat atual foi excluído, limpar a área de mensagens
+                        if (this.currentChat && this.currentChat.id === data.chatId) {
+                            this.currentChat = null;
+                            this.messagesContainer.innerHTML = '<div class="empty-chat">Selecione uma conversa para começar</div>';
+                            this.chatHeader.innerHTML = '';
+                            this.messageInput.disabled = true;
+                            this.sendButton.disabled = true;
+                        }
+                        break;
+                    case 'chat_reactivated':
+                        // Remover o chat da lista de chats excluídos
+                        if (this.deletedChats.has(data.chatId)) {
+                            console.log(`Chat reativado: ${data.chatId}`);
+                            this.deletedChats.delete(data.chatId);
+                            
+                            // Recarregar a lista de conversas para mostrar o chat reativado
+                            this.loadConversations();
+                            
+                            // Mostrar notificação ao usuário
+                            this.showNotification(`Chat reativado devido a novas mensagens`);
+                        }
+                        break;
+                    case 'message_deleted':
+                        // Adicionar a mensagem à lista local de mensagens excluídas
+                        this.deletedMessages.add(data.messageId);
+                        
+                        // Remover a mensagem da interface se estiver visível
+                        const messageElement = document.querySelector(`.message[data-id="${data.messageId}"]`);
+                        if (messageElement) {
+                            messageElement.remove();
+                        }
+                        break;
+                    case 'new_message':
+                        this.handleNewMessage(data.data);
+                        break;
+                    case 'all_messages':
+                        this.handleAllMessages(data.data);
+                        break;
+                    case 'message_sent':
+                        this.showNotification('Mensagem enviada!');
+                        this.loadConversations();
+                        break;
+                    case 'error':
+                        this.showNotification(data.error, 'error');
+                        break;
+                }
+            }
+            
+            handleAllMessages(messages) {
+                // Filtrar mensagens e chats excluídos
+                if (Array.isArray(messages)) {
+                    // Atualizar a lista de conversas com as mensagens recebidas
+                    // Normalmente isso seria tratado pelo servidor, mas podemos filtrar aqui também
+                    this.loadConversations();
+                }
+            }
+
+            updateConnectionStatus(status) {
+                // Status pode ser: 'connected', 'disconnected', 'connecting'
+                
+                // Atualizar variável de estado
+                this.isConnected = status === 'connected';
+                
+                // Atualizar indicador visual
+                this.statusIndicator.className = `status-indicator`;
+                if (status === 'connected') {
+                    this.statusIndicator.classList.add('connected');
+                    this.statusIndicator.title = 'Conectado';
+                } else if (status === 'connecting') {
+                    this.statusIndicator.classList.add('connecting');
+                    this.statusIndicator.title = 'Conectando...';
+                } else {
+                    // disconnected
+                    this.statusIndicator.title = 'Desconectado';
+                }
+                
+                // Atualizar estado dos botões
+                this.sendButton.disabled = status !== 'connected';
+                
+                // Mostrar/ocultar botão de reconexão
+                const reconnectButton = document.getElementById('reconnectButton');
+                reconnectButton.style.display = status === 'connected' ? 'none' : 'inline-block';
+                reconnectButton.disabled = status === 'connecting';
+                
+                // Atualizar status visual com notificação apenas em mudanças de estado
+                if (status === 'connected' && this.lastConnectionStatus !== 'connected') {
+                    this.showNotification('Conexão estabelecida', 'success');
+                } else if (status === 'disconnected' && this.lastConnectionStatus !== 'disconnected') {
+                    this.showNotification('Conexão perdida', 'error');
+                }
+                
+                // Armazenar último status para evitar notificações repetidas
+                this.lastConnectionStatus = status;
+            }
+
+            // Obter URL base para requisições API
+            getApiBaseUrl() {
+                const serverUrl = this.getServerUrl();
+                return serverUrl || '';
+            }
+            
+            async loadConversations() {
+                try {
+                    const baseUrl = this.getApiBaseUrl();
+                    const response = await fetch(`${baseUrl}/api/messages/all`);
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // Filtrar chats excluídos localmente
+                        this.conversations = data.filter(conv => !this.deletedChats.has(conv.Chat));
+                        this.renderConversations();
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (error) {
+                    console.error('Erro ao carregar conversas:', error);
+                    this.conversationsList.innerHTML = '<div class="loading">Erro ao carregar conversas</div>';
+                }
+            }
+
+            renderConversations() {
+                if (!this.conversations || this.conversations.length === 0) {
+                    this.conversationsList.innerHTML = '<div class="loading">Nenhuma conversa encontrada</div>';
+                    return;
+                }
+
+                const html = this.conversations.map(conv => {
+                    const lastMessage = conv.Messages && conv.Messages.length > 0 
+                        ? conv.Messages[conv.Messages.length - 1] 
+                        : null;
+                    
+                    const chatId = conv.Chat;
+                    const contactNumber = this.extractContactNumber(chatId);
+                    const contactName = this.formatPhoneNumber(contactNumber);
+                    
+                    // Gerar um avatar aleatório baseado no número do contato
+                    const seed = this.getHashCode(contactNumber);
+                    const avatarUrl = `https://i.pravatar.cc/150?img=${(seed % 70) + 1}`;
+                    
+                    const preview = lastMessage 
+                        ? (lastMessage.message || 'Sem mensagem')
+                        : 'Sem mensagens';
+                    
+                    const time = lastMessage 
+                        ? this.formatTime(lastMessage.sent)
+                        : '';
+
+                    return `
+                        <div class="conversation-item" data-chat="${chatId}" data-contact="${contactNumber}">
+                            <div class="avatar">
+                                <img src="${avatarUrl}" alt="${contactName}" loading="lazy">
+                            </div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">${contactName}</div>
+                                <div class="conversation-preview">${preview}</div>
+                            </div>
+                            <div class="conversation-time">${time}</div>
+                            <div class="conversation-actions">
+                                <button class="action-button delete-chat" title="Excluir conversa" data-chat="${chatId}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.conversationsList.innerHTML = html;
+                
+                // Adicionar event listeners para os botões de exclusão
+                document.querySelectorAll('.delete-chat').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation(); // Evitar que o clique selecione a conversa
+                        const chatId = button.dataset.chat;
+                        this.deleteChat(chatId);
+                    });
+                });
+            }
+            
+            // Função para gerar um código hash a partir de uma string
+            getHashCode(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                    hash |= 0; // Converter para inteiro de 32 bits
+                }
+                return Math.abs(hash);
+            }
+
+            extractContactNumber(chatId) {
+                const parts = chatId.split('-');
+                return parts.length > 1 ? parts[1] : chatId;
+            }
+
+            formatPhoneNumber(number) {
+                if (!number) return 'Desconhecido';
+                
+                // Remove caracteres não numéricos
+                const clean = number.replace(/\D/g, '');
+                
+                // Formato brasileiro: +55 (XX) XXXXX-XXXX
+                if (clean.length === 13 && clean.startsWith('55')) {
+                    const ddd = clean.slice(2, 4);
+                    const first = clean.slice(4, 9);
+                    const second = clean.slice(9);
+                    return `+55 (${ddd}) ${first}-${second}`;
+                }
+                
+                return number;
+            }
+
+            formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                
+                if (date.toDateString() === now.toDateString()) {
+                    return date.toLocaleTimeString('pt-BR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                }
+                
+                return date.toLocaleDateString('pt-BR', { 
+                    day: '2-digit', 
+                    month: '2-digit' 
+                });
+            }
+
+            bindEvents() {
+                // Botão de reconexão
+                document.getElementById('reconnectButton').addEventListener('click', () => {
+                    this.reconnect();
+                });
+                
+                // Click na conversa
+                this.conversationsList.addEventListener('click', (e) => {
+                    const item = e.target.closest('.conversation-item');
+                    if (item) {
+                        this.selectConversation(item);
+                    }
+                });
+
+                // Enviar mensagem
+                this.sendButton.addEventListener('click', () => {
+                    this.sendMessage();
+                });
+
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+                
+                // Botões de mídia
+                this.imageButton.addEventListener('click', () => {
+                    this.fileInput.accept = 'image/jpeg,image/png';
+                    this.fileInput.dataset.type = 'image';
+                    this.fileInput.click();
+                });
+                
+                this.fileButton.addEventListener('click', () => {
+                    this.fileInput.accept = '*/*';
+                    this.fileInput.dataset.type = 'file';
+                    this.fileInput.click();
+                });
+                
+                this.audioButton.addEventListener('click', () => {
+                    this.fileInput.accept = 'audio/aac,audio/mp4,audio/amr,audio/mpeg,audio/ogg';
+                    this.fileInput.dataset.type = 'audio';
+                    this.fileInput.click();
+                });
+                
+                this.videoButton.addEventListener('click', () => {
+                    this.fileInput.accept = 'video/mp4,video/3gpp';
+                    this.fileInput.dataset.type = 'video';
+                    this.fileInput.click();
+                });
+                
+                // Manipular upload de arquivo
+                this.fileInput.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        const file = e.target.files[0];
+                        const type = e.target.dataset.type;
+                        this.uploadFile(file, type);
+                    }
+                });
+
+                // Busca
+                this.searchInput.addEventListener('input', (e) => {
+                    this.filterConversations(e.target.value);
+                });
+            }
+
+            selectConversation(item) {
+                // Remove seleção anterior
+                document.querySelectorAll('.conversation-item').forEach(el => {
+                    el.classList.remove('active');
+                });
+                
+                // Adiciona seleção atual
+                item.classList.add('active');
+                
+                const chatId = item.dataset.chat;
+                const contactNumber = item.dataset.contact;
+                const contactName = this.formatPhoneNumber(contactNumber);
+                
+                this.currentChat = {
+                    id: chatId,
+                    contact: contactNumber,
+                    name: contactName
+                };
+                
+                // Atualizar interface
+                this.chatName.textContent = contactName;
+                
+                // Gerar avatar consistente para o contato
+                const seed = this.getHashCode(contactNumber);
+                const avatarUrl = `https://i.pravatar.cc/150?img=${(seed % 70) + 1}`;
+                this.chatAvatar.innerHTML = `<img src="${avatarUrl}" alt="${contactName}" loading="lazy">`;
+                
+                this.chatHeader.style.display = 'flex';
+                this.inputArea.style.display = 'flex';
+                
+                // Carregar mensagens
+                this.loadChatMessages(chatId);
+            }
+
+            async loadChatMessages(chatId) {
+                try {
+                    this.messagesContainer.innerHTML = '<div class="loading">Carregando mensagens...</div>';
+                    
+                    const baseUrl = this.getApiBaseUrl();
+                    const response = await fetch(`${baseUrl}/api/messages/chat/${chatId}`);
+                    const messages = await response.json();
+                    
+                    if (response.ok) {
+                        // Filtrar mensagens excluídas localmente
+                        const filteredMessages = messages ? messages.filter(msg => !this.deletedMessages.has(msg.id)) : [];
+                        this.renderMessages(filteredMessages);
+                    } else {
+                        throw new Error(messages.error);
+                    }
+                } catch (error) {
+                    console.error('Erro ao carregar mensagens:', error);
+                    this.messagesContainer.innerHTML = '<div class="loading">Erro ao carregar mensagens</div>';
+                }
+            }
+
+            renderMessages(messages) {
+                const myNumber = '553140032919';
+                
+                if (!messages || messages.length === 0) {
+                    this.messagesContainer.innerHTML = `
+                        <div class="empty-chat">
+                            <div class="empty-chat-icon">💬</div>
+                            <div>Nenhuma mensagem ainda</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const html = messages.map(msg => {
+                    const isSent = msg.from === myNumber;
+                    const time = this.formatTime(msg.sent);
+                    
+                    // Processar diferentes tipos de mensagem
+                    let messageContent = '';
+                    
+                    if (msg.message && typeof msg.message === 'object') {
+                        const msgObj = msg.message;
+                        
+                        switch (msgObj.type) {
+                            case 'text':
+                                messageContent = this.escapeHtml(msgObj.text || 'Mensagem de texto');
+                                break;
+                            case 'image':
+                                messageContent = `
+                                    <img src="${msgObj.originalUrl}" alt="Imagem" style="max-width: 100%; border-radius: 8px; margin-bottom: 5px;">
+                                    ${msgObj.caption ? `<div>${this.escapeHtml(msgObj.caption)}</div>` : ''}
+                                `;
+                                break;
+                            case 'file':
+                                messageContent = `
+                                    <div style="display: flex; align-items: center;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
+                                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                                        </svg>
+                                        <a href="${msgObj.url}" target="_blank" style="color: inherit; text-decoration: underline;">
+                                            ${this.escapeHtml(msgObj.filename || 'Arquivo')}
+                                        </a>
+                                    </div>
+                                `;
+                                break;
+                            case 'audio':
+                                messageContent = `
+                                    <audio controls style="max-width: 100%;">
+                                        <source src="${msgObj.url}" type="audio/mpeg">
+                                        Seu navegador não suporta o elemento de áudio.
+                                    </audio>
+                                `;
+                                break;
+                            case 'video':
+                                messageContent = `
+                                    <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 5px;">
+                                        <source src="${msgObj.url}" type="video/mp4">
+                                        Seu navegador não suporta o elemento de vídeo.
+                                    </video>
+                                    ${msgObj.caption ? `<div>${this.escapeHtml(msgObj.caption)}</div>` : ''}
+                                `;
+                                break;
+                            default:
+                                messageContent = this.escapeHtml('Mensagem não suportada');
+                        }
+                    } else {
+                        messageContent = this.escapeHtml(msg.message || 'Mensagem');
+                    }
+                    
+                    return `
+                        <div class="message ${isSent ? 'sent' : 'received'}" data-id="${msg.id}">
+                            <div class="message-bubble">
+                                <div class="message-actions">
+                                    <button class="action-button delete-message" title="Excluir mensagem" data-id="${msg.id}">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="message-text">${messageContent}</div>
+                                <div class="message-time">${time}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.messagesContainer.innerHTML = html;
+                this.scrollToBottom();
+                
+                // Adicionar event listeners para os botões de exclusão
+                const deleteButtons = this.messagesContainer.querySelectorAll('.delete-message');
+                deleteButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const messageId = button.dataset.id;
+                        if (messageId) {
+                            this.deleteMessage(messageId);
+                        }
+                    });
+                });
+            }
+
+            escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            scrollToBottom() {
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+
+            async sendMessage(messageObj = null) {
+                if (!this.currentChat || !this.isConnected) {
+                    return;
+                }
+                
+                // Se não foi fornecido um objeto de mensagem, criar um com o texto do input
+                if (!messageObj) {
+                    if (!this.messageInput.value.trim()) {
+                        return;
+                    }
+                    
+                    const message = this.messageInput.value.trim();
+                    this.messageInput.value = '';
+                    
+                    messageObj = {
+                        type: 'text',
+                        text: message
+                    };
+                }
+                
+                this.sendButton.disabled = true;
+                
+                try {
+                    // Preparar o corpo da requisição com base no tipo de mensagem
+                    let requestBody = {
+                        to: this.currentChat.contact,
+                        type: messageObj.type
+                    };
+                    
+                    // Adicionar campos específicos com base no tipo de mensagem
+                    switch (messageObj.type) {
+                        case 'text':
+                            requestBody.text = messageObj.text;
+                            break;
+                        case 'image':
+                            requestBody.originalUrl = messageObj.originalUrl;
+                            requestBody.previewUrl = messageObj.previewUrl || messageObj.originalUrl;
+                            if (messageObj.caption) requestBody.caption = messageObj.caption;
+                            break;
+                        case 'file':
+                            requestBody.url = messageObj.url;
+                            requestBody.filename = messageObj.filename;
+                            break;
+                        case 'audio':
+                            requestBody.url = messageObj.url;
+                            break;
+                        case 'video':
+                            requestBody.url = messageObj.url;
+                            if (messageObj.caption) requestBody.caption = messageObj.caption;
+                            break;
+                    }
+                    
+                    // Adicionar ID à mensagem antes de enviá-la
+                    messageObj.id = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                    requestBody.id = messageObj.id;
+                    
+                    // Enviar no formato esperado pelo servidor
+                    const baseUrl = this.getApiBaseUrl();
+                    const response = await fetch(`${baseUrl}/send`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.error);
+                    }
+
+                    // Adicionar ID à mensagem antes de adicioná-la à interface
+                    messageObj.id = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                    
+                    // Armazenar o ID da mensagem para uso posterior
+                    const messageId = messageObj.id;
+                    
+                    // Adicionar mensagem à interface imediatamente
+                    this.addMessageToUI(messageObj, true);
+                    
+                    // Recarregar conversas para atualizar a lista
+                    setTimeout(() => {
+                        this.loadConversations();
+                    }, 500);
+
+                } catch (error) {
+                    console.error('Erro ao enviar mensagem:', error);
+                    this.showNotification('Erro ao enviar mensagem: ' + error.message, 'error');
+                    
+                    // Restaurar mensagem se for texto
+                    if (messageObj.type === 'text') {
+                        this.messageInput.value = messageObj.text;
+                    }
+                } finally {
+                    this.sendButton.disabled = !this.isConnected;
+                }
+            }
+            
+            // Função para fazer upload de arquivo e enviar mensagem
+            async uploadFile(file, type) {
+                if (!this.currentChat || !this.isConnected) {
+                    return;
+                }
+                
+                // Mostrar indicador de carregamento
+                this.showNotification('Enviando arquivo...', 'success');
+                
+                try {
+                    // Criar um FormData para enviar o arquivo
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    // Enviar o arquivo para o servidor
+                    const baseUrl = this.getApiBaseUrl();
+                const response = await fetch(`${baseUrl}/api/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Erro ao fazer upload do arquivo');
+                    }
+                    
+                    // Verificar se o upload foi bem-sucedido
+                    if (!result.success || !result.file) {
+                        throw new Error('Resposta inválida do servidor');
+                    }
+                    
+                    // Obter informações do arquivo da resposta
+                    const fileInfo = result.file;
+                    
+                    // Criar objeto de mensagem com base no tipo e URL retornado
+                    let messageObj;
+                    
+                    switch (fileInfo.type) {
+                        case 'image':
+                            messageObj = {
+                                type: 'image',
+                                originalUrl: fileInfo.url,
+                                previewUrl: fileInfo.url,
+                                caption: ''
+                            };
+                            break;
+                        case 'file':
+                            messageObj = {
+                                type: 'file',
+                                url: fileInfo.url,
+                                filename: fileInfo.originalName || file.name
+                            };
+                            break;
+                        case 'audio':
+                            messageObj = {
+                                type: 'audio',
+                                url: fileInfo.url
+                            };
+                            break;
+                        case 'video':
+                            messageObj = {
+                                type: 'video',
+                                url: fileInfo.url,
+                                caption: ''
+                            };
+                            break;
+                    }
+                    
+                    // Enviar a mensagem com o URL do arquivo
+                    if (messageObj) {
+                        await this.sendMessage(messageObj);
+                    }
+                    
+                } catch (error) {
+                    console.error('Erro ao fazer upload do arquivo:', error);
+                    this.showNotification('Erro ao enviar arquivo: ' + error.message, 'error');
+                }
+            }
+
+            addMessageToUI(message, isSent) {
+                const time = this.formatTime(new Date().toISOString());
+                
+                // Processar diferentes tipos de mensagem
+                let messageContent = '';
+                
+                if (message && typeof message === 'object') {
+                    const msgObj = message;
+                    
+                    switch (msgObj.type) {
+                        case 'text':
+                            messageContent = this.escapeHtml(msgObj.text || 'Mensagem de texto');
+                            break;
+                        case 'image':
+                            messageContent = `
+                                <img src="${msgObj.originalUrl}" alt="Imagem" style="max-width: 100%; border-radius: 8px; margin-bottom: 5px;">
+                                ${msgObj.caption ? `<div>${this.escapeHtml(msgObj.caption)}</div>` : ''}
+                            `;
+                            break;
+                        case 'file':
+                            messageContent = `
+                                <div style="display: flex; align-items: center;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
+                                        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                                    </svg>
+                                    <a href="${msgObj.url}" target="_blank" style="color: inherit; text-decoration: underline;">
+                                        ${this.escapeHtml(msgObj.filename || 'Arquivo')}
+                                    </a>
+                                </div>
+                            `;
+                            break;
+                        case 'audio':
+                            messageContent = `
+                                <audio controls style="max-width: 100%;">
+                                    <source src="${msgObj.url}" type="audio/mpeg">
+                                    Seu navegador não suporta o elemento de áudio.
+                                </audio>
+                            `;
+                            break;
+                        case 'video':
+                            messageContent = `
+                                <video controls style="max-width: 100%; border-radius: 8px; margin-bottom: 5px;">
+                                    <source src="${msgObj.url}" type="video/mp4">
+                                    Seu navegador não suporta o elemento de vídeo.
+                                </video>
+                                ${msgObj.caption ? `<div>${this.escapeHtml(msgObj.caption)}</div>` : ''}
+                            `;
+                            break;
+                        default:
+                            messageContent = this.escapeHtml('Mensagem não suportada');
+                    }
+                } else {
+                    messageContent = this.escapeHtml(message || 'Mensagem');
+                }
+                
+                // Gerar um ID único para a mensagem se não tiver um
+                const messageId = message.id || `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                
+                // Verificar se é uma mensagem enviada pelo usuário
+                if (isSent && !message.id) {
+                    // Armazenar o ID gerado para mensagens enviadas pelo usuário
+                    message.id = messageId;
+                }
+                
+                const messageHtml = `
+                    <div class="message ${isSent ? 'sent' : 'received'}" data-id="${messageId}">
+                        <div class="message-bubble">
+                            <div class="message-actions">
+                                <button class="action-button delete-message" title="Excluir mensagem" data-id="${messageId}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="message-text">${messageContent}</div>
+                            <div class="message-time">${time}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Se não há mensagens, limpar o estado vazio
+                if (this.messagesContainer.querySelector('.empty-chat')) {
+                    this.messagesContainer.innerHTML = '';
+                }
+
+                this.messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
+                this.scrollToBottom();
+                
+                // Adicionar event listener para o botão de exclusão
+                const deleteButton = this.messagesContainer.querySelector('.message:last-child .delete-message');
+                if (deleteButton) {
+                    deleteButton.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const messageId = deleteButton.dataset.id;
+                        if (messageId) {
+                            this.deleteMessage(messageId);
+                        }
+                    });
+                }
+            }
+
+            handleNewMessage(messageData) {
+                // Verificar se a mensagem ou o chat foram excluídos localmente
+                if (messageData.id && this.deletedMessages.has(messageData.id)) {
+                    console.log('Mensagem excluída, ignorando:', messageData.id);
+                    return;
+                }
+                
+                if (messageData.chat && this.deletedChats.has(messageData.chat)) {
+                    console.log('Chat excluído, ignorando mensagem:', messageData.chat);
+                    return;
+                }
+                
+                // Se é uma mensagem da conversa atual, adicionar à interface
+                if (this.currentChat && messageData.chat === this.currentChat.id) {
+                    // Verificar o tipo de mensagem
+                    let messageObj;
+                    
+                    // Tentar parsear a mensagem se for uma string JSON
+                    if (messageData.message && typeof messageData.message === 'string') {
+                        try {
+                            messageObj = JSON.parse(messageData.message);
+                        } catch (e) {
+                            // Se não for um JSON válido, tratar como texto simples
+                            messageObj = {
+                                type: 'text',
+                                text: messageData.message
+                            };
+                        }
+                    } else if (messageData.message && typeof messageData.message === 'object') {
+                        // Se já for um objeto, usar diretamente
+                        messageObj = messageData.message;
+                    } else {
+                        // Fallback para texto simples
+                        messageObj = {
+                            type: 'text',
+                            text: messageData.message || 'Mensagem recebida'
+                        };
+                    }
+                    
+                    // Adicionar a mensagem à UI com o objeto completo
+                    this.addMessageToUI(messageObj, false);
+                }
+                
+                // Atualizar lista de conversas
+                this.loadConversations();
+                
+                // Mostrar notificação se não estiver na conversa atual
+                if (!this.currentChat || messageData.chat !== this.currentChat.id) {
+                    this.showNotification(`Nova mensagem de ${this.formatPhoneNumber(messageData.from)}`);
+                }
+            }
+            
+            async deleteChat(chatId) {
+                try {
+                    // Confirmar com o usuário
+                    if (!confirm('Tem certeza que deseja excluir esta conversa? Esta ação não pode ser desfeita.')) {
+                        return;
+                    }
+                    
+                    // Enviar solicitação para o servidor
+                    const baseUrl = this.getApiBaseUrl();
+                    const response = await fetch(`${baseUrl}/api/delete/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ chatId })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Erro ao excluir conversa');
+                    }
+                    
+                    // Adicionar o chat à lista local de chats excluídos
+                    this.deletedChats.add(chatId);
+                    
+                    // Remover a conversa da interface
+                    const conversationElement = document.querySelector(`.conversation-item[data-chat="${chatId}"]`);
+                    if (conversationElement) {
+                        conversationElement.remove();
+                    }
+                    
+                    // Se a conversa atual foi excluída, limpar a área de mensagens
+                    if (this.currentChat && this.currentChat.id === chatId) {
+                        this.currentChat = null;
+                        this.messagesContainer.innerHTML = '<div class="empty-chat">Selecione uma conversa para começar</div>';
+                        this.chatHeader.innerHTML = '';
+                        this.messageInput.disabled = true;
+                        this.sendButton.disabled = true;
+                        this.mediaButtons.forEach(btn => btn.disabled = true);
+                    }
+                    
+                    // Atualizar a lista de conversas
+                    this.loadConversations();
+                    
+                    this.showNotification('Conversa excluída com sucesso', 'success');
+                } catch (error) {
+                    console.error('Erro ao excluir conversa:', error);
+                    this.showNotification('Erro ao excluir conversa: ' + error.message, 'error');
+                }
+            }
+            
+            async deleteMessage(messageId) {
+                try {
+                    // Confirmar com o usuário
+                    if (!confirm('Tem certeza que deseja excluir esta mensagem? Esta ação não pode ser desfeita.')) {
+                        return;
+                    }
+                    
+                    // Verificar se temos um chat atual
+                    const chatId = this.currentChat ? this.currentChat.id : null;
+                    
+                    // Enviar solicitação para o servidor
+                    const baseUrl = this.getApiBaseUrl();
+                    const response = await fetch(`${baseUrl}/api/delete/message`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ messageId, chatId })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Erro ao excluir mensagem');
+                    }
+                    
+                    // Adicionar a mensagem à lista local de mensagens excluídas
+                    this.deletedMessages.add(messageId);
+                    
+                    // Remover a mensagem da interface
+                    const messageElement = document.querySelector(`.message[data-id="${messageId}"]`);
+                    if (messageElement) {
+                        messageElement.remove();
+                    }
+                    
+                    this.showNotification('Mensagem excluída com sucesso', 'success');
+                } catch (error) {
+                    console.error('Erro ao excluir mensagem:', error);
+                    this.showNotification('Erro ao excluir mensagem: ' + error.message, 'error');
+                }
+            }
+
+            filterConversations(searchTerm) {
+                const items = document.querySelectorAll('.conversation-item');
+                const term = searchTerm.toLowerCase();
+                
+                items.forEach(item => {
+                    const name = item.querySelector('.conversation-name').textContent.toLowerCase();
+                    const preview = item.querySelector('.conversation-preview').textContent.toLowerCase();
+                    
+                    if (name.includes(term) || preview.includes(term)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+
+            showNotification(message, type = 'success') {
+                // Limpar qualquer timeout existente
+                if (this.notificationTimeout) {
+                    clearTimeout(this.notificationTimeout);
+                }
+                
+                // Definir ícone com base no tipo
+                let icon = '';
+                switch (type) {
+                    case 'success':
+                        icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41-1.41L9,16.17z"/></svg>';
+                        break;
+                    case 'error':
+                        icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/></svg>';
+                        break;
+                    case 'warning':
+                        icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1,21h22L12,2L1,21z M13,18h-2v-2h2V18z M13,14h-2v-4h2V14z"/></svg>';
+                        break;
+                    default: // info
+                        icon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z"/></svg>';
+                }
+                
+                // Criar conteúdo da notificação com ícone
+                this.notification.innerHTML = `
+                    <div class="notification-content">
+                        <div class="notification-icon">${icon}</div>
+                        <div class="notification-message">${message}</div>
+                    </div>
+                    <div class="notification-close">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/>
+                        </svg>
+                    </div>
+                `;
+                
+                // Adicionar classe de tipo
+                this.notification.className = `notification ${type} show`;
+                
+                // Adicionar evento de clique para fechar
+                const closeButton = this.notification.querySelector('.notification-close');
+                if (closeButton) {
+                    closeButton.addEventListener('click', () => {
+                        this.notification.classList.remove('show');
+                    });
+                }
+                
+                // Auto-ocultar após 5 segundos
+                this.notificationTimeout = setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, 5000);
+            }
+
+            // Método para solicitar mensagens via WebSocket
+            requestMessages() {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(JSON.stringify({ type: 'get_messages' }));
+                }
+            }
+        }
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', () => {
+            window.whatsappClone = new WhatsAppClone();
+        });
+
+        // Debug helpers
+        window.debugWS = () => {
+            return {
+                connected: window.whatsappClone.isConnected,
+                currentChat: window.whatsappClone.currentChat,
+                conversations: window.whatsappClone.conversations.length
+            };
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exemplo de Iframe - WhatsApp Clone</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #128C7E;
+            text-align: center;
+        }
+        .iframe-container {
+            width: 100%;
+            height: 700px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .description {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border-left: 4px solid #128C7E;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WhatsApp Clone em Iframe</h1>
+        
+        <div class="description">
+            <p>Este é um exemplo de como incorporar o WhatsApp Clone em um iframe em outro site. O WhatsApp Clone está rodando em um servidor separado e é incorporado aqui.</p>
+        </div>
+        
+        <div class="iframe-container">
+            <!-- Substitua a URL pelo endereço real do seu servidor WhatsApp Clone -->
+            <iframe src="http://194.195.213.90:8081" allowfullscreen allow="microphone; camera; display-capture" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-top-navigation"></iframe>
+        </div>
+        
+        <div class="description">
+            <p><strong>Instruções para configuração correta:</strong></p>
+            <p>1. Certifique-se de que o servidor WhatsApp Clone esteja rodando no endereço especificado no iframe.</p>
+            <p>2. Para usar em produção, substitua a URL do iframe pelo endereço real do seu servidor VPS.</p>
+            <p>3. <strong>Importante para hospedagem:</strong> Configure o CORS no servidor para permitir acesso do domínio onde o iframe será incorporado:</p>
+            <ul>
+                <p>No arquivo ws-proxy.js, adicione os seguintes cabeçalhos para todas as respostas:</p>
+                <li>Access-Control-Allow-Origin: * (ou o domínio específico)</li>
+                <li>Access-Control-Allow-Methods: GET, POST, OPTIONS</li>
+                <li>Access-Control-Allow-Headers: Content-Type</li>
+            </ul>
+            <p>4. <strong>Configurações de segurança do iframe:</strong> O iframe já está configurado com os atributos necessários:</p>
+            <ul>
+                <li><code>allowfullscreen</code>: Permite modo de tela cheia</li>
+                <li><code>allow="microphone; camera; display-capture"</code>: Permite acesso a dispositivos</li>
+                <li><code>sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-top-navigation"</code>: Configurações de segurança</li>
+            </ul>
+            <p>5. <strong>Protocolo HTTPS:</strong> Para funcionar corretamente em produção, tanto o site que incorpora o iframe quanto o servidor WhatsApp Clone devem usar HTTPS.</p>
+            <p>6. Você pode personalizar o tamanho e a aparência do iframe conforme necessário.</p>
+        </div>
+    </div>
+</body>
+</html>

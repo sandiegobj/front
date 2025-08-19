@@ -1,0 +1,26 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Diretório node_modules
+node_modules/
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Arquivos do PM2
+*.pid
+.pm2/
+
+# Arquivos temporários
+.tmp/
+.temp/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
